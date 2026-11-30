@@ -1,6 +1,8 @@
 name: Patched Image Release
 
 on:
+  push:
+    branches: [security-bump]
   workflow_dispatch:
     inputs:
       tag:
@@ -51,7 +53,7 @@ jobs:
         id: img
         run: |
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          echo "name=${{ env.REGISTRY }}/${owner}/redis-operator:${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
+          echo "name=${{ env.REGISTRY }}/${owner}/redis-operator:${{ github.event.inputs.tag || 'v0.27.0-patched' }}" >> $GITHUB_OUTPUT
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
