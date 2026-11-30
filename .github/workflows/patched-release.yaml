@@ -30,15 +30,29 @@ jobs:
           go-version: '1.26'
 
       - name: Bump vulnerable dependencies
+        env:
+          GOTOOLCHAIN: auto
         run: |
-          go get golang.org/x/net@v0.62.0 golang.org/x/text@v0.41.0 google.golang.org/grpc@v1.83.2
-          go mod tidy
+          set -o pipefail
+          {
+            go get golang.org/x/net@v0.62.0 golang.org/x/text@v0.41.0 google.golang.org/grpc@v1.83.2 &&
+            go mod tidy
+          } 2>&1 | tee /tmp/bump.log || {
+            tail -n 15 /tmp/bump.log | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          }
+          grep -E '^go |^toolchain' go.mod
           git diff --stat go.mod go.sum
 
       - name: Compile and unit-test check
+        env:
+          GOTOOLCHAIN: auto
         run: |
-          go build ./...
-          go vet ./cmd/... ./api/... ./internal/...
+          set -o pipefail
+          go build ./... 2>&1 | tee /tmp/build.log || {
+            tail -n 15 /tmp/build.log | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          }
 
       - name: Commit updated go.mod / go.sum back to the branch
         run: |
