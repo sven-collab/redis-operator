@@ -35,7 +35,7 @@ jobs:
         run: |
           set -o pipefail
           {
-            go get golang.org/x/net@v0.62.0 golang.org/x/text@v0.41.0 google.golang.org/grpc@v1.83.2 &&
+            go get golang.org/x/net@v0.62.0 golang.org/x/text@v0.43.0 google.golang.org/grpc@v1.83.2 &&
             go mod tidy
           } 2>&1 | tee /tmp/bump.log || {
             tail -n 15 /tmp/bump.log | while IFS= read -r l; do echo "::error::$l"; done
